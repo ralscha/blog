@@ -20,7 +20,7 @@
     "@angular/pwa": "22.3.0",
     "@angular/router": "22.3.0",
     "@angular/service-worker": "22.3.0",
-    "@ionic/angular": "9.0.13",
+    "@ionic/angular": "9.0.14",
     "geolib": "4.0.2",
     "ionicons": "8.1.1",
     "papaparse": "5.7.1",
