@@ -11,13 +11,13 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
-    "@angular/router": "22.3.0",
-    "@ionic/angular": "9.0.14",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@ionic/angular": "9.0.15",
     "ionicons": "8.1.1",
     "mathjs": "15.3.0",
     "rxjs": "7.8.2",
@@ -26,11 +26,11 @@
   "devDependencies": {
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
     "@ionic/angular-toolkit": "13.0.0",
     "bread-compressor-cli": "4.1.1",
     "local-web-server": "5.4.2",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "6.0.3"
   }
 }

@@ -10,14 +10,14 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/cdk": "22.3.0",
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
-    "@angular/router": "22.3.0",
-    "@ionic/angular": "9.0.14",
+    "@angular/cdk": "22.3.2",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@ionic/angular": "9.0.15",
     "dexie": "4.4.7",
     "geolib": "4.0.2",
     "ionicons": "8.1.1",
@@ -28,11 +28,11 @@
   "devDependencies": {
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
     "@ionic/angular-toolkit": "13.0.0",
     "@types/papaparse": "5.5.2",
     "local-web-server": "5.4.2",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typescript": "6.0.3"
   }
 }
