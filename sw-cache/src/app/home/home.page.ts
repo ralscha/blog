@@ -1,11 +1,10 @@
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
-  inject,
   OnDestroy,
   OnInit,
+  signal,
 } from '@angular/core';
 import { IonContent, IonHeader, IonicSlides, IonTitle, IonToolbar } from '@ionic/angular';
 
@@ -17,9 +16,8 @@ import { IonContent, IonHeader, IonicSlides, IonTitle, IonToolbar } from '@ionic
   imports: [IonHeader, IonToolbar, IonTitle, IonContent],
 })
 export class HomePage implements OnInit, OnDestroy {
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   swiperModules = [IonicSlides];
-  pictures: string[] = [];
+  readonly pictures = signal<string[]>([]);
   private readonly cacheName = 'images-v1';
   private readonly onMessage = (event: MessageEvent<string>) => {
     if (event.data === 'imagesCached') {
@@ -41,10 +39,11 @@ export class HomePage implements OnInit, OnDestroy {
     this.revokeObjectUrls();
     const cache = await caches.open(this.cacheName);
     const responses = await cache.matchAll();
-    this.pictures = await Promise.all(
-      responses.map(async (response) => URL.createObjectURL(await response.blob())),
+    this.pictures.set(
+      await Promise.all(
+        responses.map(async (response) => URL.createObjectURL(await response.blob())),
+      ),
     );
-    this.changeDetectorRef.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -55,9 +54,9 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   private revokeObjectUrls(): void {
-    for (const picture of this.pictures) {
+    for (const picture of this.pictures()) {
       URL.revokeObjectURL(picture);
     }
-    this.pictures = [];
+    this.pictures.set([]);
   }
 }

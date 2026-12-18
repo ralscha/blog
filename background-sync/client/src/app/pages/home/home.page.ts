@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TodoService } from '../../services/todo.service';
 import { Todo } from '../../todo';
 import { Router, RouterLink } from '@angular/router';
@@ -43,9 +43,8 @@ import { addIcons } from 'ionicons';
 export class HomePage implements ViewDidEnter {
   private readonly todoService = inject(TodoService);
   private readonly router = inject(Router);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  todos!: Promise<Todo[]>;
+  readonly todos = signal<Promise<Todo[]> | null>(null);
 
   constructor() {
     addIcons({ addOutline });
@@ -54,8 +53,7 @@ export class HomePage implements ViewDidEnter {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data === 'sync_finished') {
-          this.todos = this.todoService.getTodos();
-          this.changeDetectorRef.markForCheck();
+          this.todos.set(this.todoService.getTodos());
         }
       });
     }
@@ -66,6 +64,6 @@ export class HomePage implements ViewDidEnter {
   }
 
   ionViewDidEnter(): void {
-    this.todos = this.todoService.getTodos();
+    this.todos.set(this.todoService.getTodos());
   }
 }

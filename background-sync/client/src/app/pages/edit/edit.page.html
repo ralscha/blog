@@ -18,7 +18,7 @@
       <ion-item>
         <ion-input
           #subject="ngModel"
-          [ngModel]="$safeNavigationMigration(todo?.subject)"
+          [ngModel]="$safeNavigationMigration(todo()?.subject)"
           [required]="true"
           errorText="Subject is required"
           label="Subject"
@@ -29,7 +29,7 @@
 
       <ion-item>
         <ion-input
-          [ngModel]="$safeNavigationMigration(todo?.description)"
+          [ngModel]="$safeNavigationMigration(todo()?.description)"
           errorText="Description is required"
           label="Description"
           labelPlacement="stacked"

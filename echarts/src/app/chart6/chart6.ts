@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ViewWillEnter, ViewWillLeave } from '@ionic/angular/lazy';
 import { EChartsOption } from 'echarts';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -15,12 +15,11 @@ type DataType = { name: string; value: [string, number] };
 })
 export class Chart6Page implements ViewWillEnter, ViewWillLeave {
   private static oneDay = 24 * 3600 * 1000;
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   data1: DataType[] = [];
   data2: DataType[] = [];
-  updateOptions1!: { series: { data: DataType[] }[] };
-  updateOptions2!: { series: { data: DataType[] }[] };
+  readonly updateOptions1 = signal<EChartsOption>({});
+  readonly updateOptions2 = signal<EChartsOption>({});
   options1: EChartsOption = {
     title: {
       text: 'Dynamic Data 1',
@@ -131,22 +130,9 @@ export class Chart6Page implements ViewWillEnter, ViewWillLeave {
         this.data2.push(this.randomData());
       }
 
-      this.updateOptions1 = {
-        series: [
-          {
-            data: this.data1,
-          },
-        ],
-      };
+      this.updateOptions1.set({ series: [{ data: this.data1 }] });
 
-      this.updateOptions2 = {
-        series: [
-          {
-            data: this.data2,
-          },
-        ],
-      };
-      this.changeDetectorRef.markForCheck();
+      this.updateOptions2.set({ series: [{ data: this.data2 }] });
     }, 1000);
   }
 

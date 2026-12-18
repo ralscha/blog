@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-  OnInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { IEarthquake } from '../protos/earthquake';
 import { EarthquakeService } from '../earthquake.service';
 import { DetailComponent } from '../detail/detail.component';
@@ -38,24 +32,21 @@ import {
   ],
 })
 export class ProtobufPage implements OnInit {
-  earthquakes: IEarthquake[] = [];
+  readonly earthquakes = signal<IEarthquake[]>([]);
   private readonly earthquakeService = inject(EarthquakeService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   doRefresh(event: Event): void {
     this.earthquakeService.refresh().subscribe(() => {
       this.earthquakeService.fetchProtobuf().subscribe((data) => {
-        this.earthquakes = data;
+        this.earthquakes.set(data);
         (event as CustomEvent).detail.complete();
-        this.changeDetectorRef.markForCheck();
       });
     });
   }
 
   ngOnInit(): void {
     this.earthquakeService.fetchProtobuf().subscribe((data) => {
-      this.earthquakes = data;
-      this.changeDetectorRef.markForCheck();
+      this.earthquakes.set(data);
     });
   }
 }

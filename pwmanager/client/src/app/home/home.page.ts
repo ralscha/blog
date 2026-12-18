@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -42,7 +42,7 @@ import { addOutline, exitOutline } from 'ionicons/icons';
   ],
 })
 export class HomePage implements ViewDidEnter {
-  passwords: Password[] = [];
+  readonly passwords = signal<Password[]>([]);
   private readonly navCtrl = inject(NavController);
   private readonly passwordService = inject(PasswordService);
 
@@ -51,20 +51,22 @@ export class HomePage implements ViewDidEnter {
   }
 
   ionViewDidEnter(): void {
-    this.passwords = this.passwordService.getPasswords();
+    this.passwords.set(this.passwordService.getPasswords());
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   filter(event: any): void {
     const query = event.target.value;
     if (query !== undefined) {
-      this.passwords = this.passwordService
-        .getPasswords()
-        .filter(
-          (pw) => pw.url.includes(query) || (pw.description && pw.description.includes(query)),
-        );
+      this.passwords.set(
+        this.passwordService
+          .getPasswords()
+          .filter(
+            (pw) => pw.url.includes(query) || (pw.description && pw.description.includes(query)),
+          ),
+      );
     } else {
-      this.passwords = this.passwordService.getPasswords();
+      this.passwords.set(this.passwordService.getPasswords());
     }
   }
 

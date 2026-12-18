@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -40,7 +40,7 @@ import { addOutline, createOutline, exitOutline, trashOutline } from 'ionicons/i
   ],
 })
 export class HomePage implements ViewDidEnter {
-  todos: Todo[] = [];
+  readonly todos = signal<Todo[]>([]);
   private readonly navCtrl = inject(NavController);
   private readonly todoService = inject(TodoService);
 
@@ -49,7 +49,7 @@ export class HomePage implements ViewDidEnter {
   }
 
   ionViewDidEnter(): void {
-    this.todos = this.todoService.getTodos();
+    this.todos.set(this.todoService.getTodos());
   }
 
   addTodo(): void {

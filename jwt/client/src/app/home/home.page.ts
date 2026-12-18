@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   inject,
   OnInit,
+  computed,
+  signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth.service';
 import { JwtHelperService } from '@auth0/angular-jwt';
@@ -28,33 +30,24 @@ import { exitOutline } from 'ionicons/icons';
   imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent],
 })
 export class HomePage implements OnInit {
-  user!: string | null;
-  message: string | null = null;
   private readonly authService = inject(AuthService);
   private readonly httpClient = inject(HttpClient);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+
+  private readonly jwtHelper = inject(JwtHelperService);
+  private readonly token = toSignal(this.authService.authUserObservable);
+  readonly user = computed(() => {
+    const jwt = this.token();
+    return jwt ? this.jwtHelper.decodeToken(jwt)?.sub : null;
+  });
+  readonly message = signal<string | null>(null);
 
   constructor() {
     addIcons({ exitOutline });
-    const jwtHelper = inject(JwtHelperService);
-
-    this.authService.authUserObservable.subscribe((jwt) => {
-      if (jwt) {
-        const decoded = jwtHelper.decodeToken(jwt);
-        this.user = decoded.sub;
-      } else {
-        this.user = null;
-      }
-      this.changeDetectorRef.markForCheck();
-    });
   }
 
   ngOnInit(): void {
     this.httpClient.get(`${environment.serverURL}/secret`, { responseType: 'text' }).subscribe(
-      (text) => {
-        this.message = text;
-        this.changeDetectorRef.markForCheck();
-      },
+      (text) => this.message.set(text),
       (err) => console.log(err),
     );
   }

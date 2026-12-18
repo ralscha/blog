@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Todo, TodoService } from '../swagger';
 import {
   IonButton,
@@ -40,11 +40,10 @@ import { TodoStateService } from '../todo-state.service';
   ],
 })
 export class HomePage implements ViewDidEnter {
-  todos: Todo[] = [];
+  readonly todos = signal<Todo[]>([]);
   private readonly navCtrl = inject(NavController);
   private readonly todoService = inject(TodoService);
   private readonly todoState = inject(TodoStateService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   constructor() {
     addIcons({ addOutline, createOutline, trashOutline });
@@ -52,8 +51,7 @@ export class HomePage implements ViewDidEnter {
 
   ionViewDidEnter(): void {
     this.todoService.list().subscribe((data) => {
-      this.todos = data;
-      this.changeDetectorRef.markForCheck();
+      this.todos.set(data);
     });
   }
 

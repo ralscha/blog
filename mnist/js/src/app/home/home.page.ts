@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild, computed, signal } from '@angular/core';
 import { DrawableDirective } from '../drawable.directive';
 import { multiply } from 'mathjs';
 import { DecimalPipe } from '@angular/common';
@@ -19,9 +13,11 @@ import { IonButton, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/a
 })
 export class HomePage {
   readonly drawable = viewChild.required(DrawableDirective);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
-  detections: number[] = [];
-  detectedNumber: number | null | undefined;
+  readonly detections = signal<number[]>([]);
+  readonly detectedNumber = computed(() => {
+    const scores = this.detections();
+    return scores.length ? this.indexMax(scores) : null;
+  });
   private readonly weightsLoaded: Promise<void>;
   private weightsInputHidden!: number[][];
   private weightsHiddenOutput!: number[][];
@@ -84,14 +80,11 @@ export class HomePage {
       values[i] = imageData.data[i * 4 + 3] / 255.0;
     }
 
-    this.detections = this.forwardPropagation(values);
-    this.detectedNumber = this.indexMax(this.detections);
-    this.changeDetectorRef.markForCheck();
+    this.detections.set(this.forwardPropagation(values));
   }
 
   erase(): void {
-    this.detections = [];
-    this.detectedNumber = null;
+    this.detections.set([]);
     this.drawable().clear();
   }
 

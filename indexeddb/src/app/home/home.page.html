@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-title>
       Earthquakes
-      <ion-note>({{ earthquakes.length }}, {{ elapsedTime | number: '1.0-0' }} ms)</ion-note>
+      <ion-note>({{ earthquakes().length }}, {{ elapsedTime() | number: '1.0-0' }} ms)</ion-note>
     </ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="presentFilterPage()">
@@ -24,9 +24,9 @@
 
   <cdk-virtual-scroll-viewport itemSize="128" maxBufferPx="1350" minBufferPx="900">
     <ion-list>
-      <ion-item *cdkVirtualFor="let earthquake of earthquakes">
+      <ion-item *cdkVirtualFor="let earthquake of earthquakes()">
         <ion-label>
-          <app-detail [earthquake]="earthquake" [referenceLocation]="filter.myLocation" />
+          <app-detail [earthquake]="earthquake" [referenceLocation]="filter().myLocation" />
         </ion-label>
       </ion-item>
     </ion-list>

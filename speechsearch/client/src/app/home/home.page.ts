@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Movie } from '../movie';
-import { LoadingController } from '@ionic/angular/lazy';
 // @ts-ignore
 import RecordRTC from 'recordrtc';
 import { environment } from '../../environments/environment';
@@ -15,6 +14,7 @@ import {
   IonList,
   IonTitle,
   IonToolbar,
+  LoadingController,
 } from '@ionic/angular';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -43,11 +43,10 @@ type SpeechWindow = Window & {
   ],
 })
 export class HomePage {
-  movies: Movie[] = [];
-  matches: string[] = [];
-  isRecording = false;
-  isWebSpeechRecording = false;
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  readonly movies = signal<Movie[]>([]);
+  readonly matches = signal<string[]>([]);
+  readonly isRecording = signal(false);
+  readonly isWebSpeechRecording = signal(false);
   private readonly loadingCtrl = inject(LoadingController);
   private recorder: RecordRTC;
   private mediaStream: MediaStream | null = null;
@@ -69,19 +68,19 @@ export class HomePage {
       const loading = await this.loadingCtrl.create({
         message: 'Please wait...',
       });
-      loading.present();
-
-      this.matches = searchTerms;
-      let queryParams = '';
-      searchTerms.forEach((term) => {
-        queryParams += `term=${term}&`;
-      });
-      const response = await fetch(`${environment.serverUrl}/search?${queryParams}`);
-      this.movies = await response.json();
-      loading.dismiss();
-      this.changeDetectorRef.detectChanges();
+      await loading.present();
+      try {
+        this.matches.set(searchTerms);
+        const queryParams = new URLSearchParams();
+        searchTerms.forEach((term) => queryParams.append('term', term));
+        const response = await fetch(`${environment.serverUrl}/search?${queryParams}`);
+        this.movies.set((await response.json()) ?? []);
+      } finally {
+        await loading.dismiss();
+      }
     } else {
-      this.movies = [];
+      this.movies.set([]);
+      this.matches.set([]);
     }
   }
 
@@ -95,14 +94,12 @@ export class HomePage {
     recognition.continuous = false;
 
     recognition.onstart = () => {
-      this.isWebSpeechRecording = true;
-      this.changeDetectorRef.detectChanges();
+      this.isWebSpeechRecording.set(true);
     };
 
     recognition.onerror = (event: any) => console.log('error', event);
     recognition.onend = () => {
-      this.isWebSpeechRecording = false;
-      this.changeDetectorRef.detectChanges();
+      this.isWebSpeechRecording.set(false);
     };
 
     recognition.onresult = (event: any) => {
@@ -122,7 +119,7 @@ export class HomePage {
   }
 
   async searchGoogleCloudSpeech(): Promise<void> {
-    if (this.isRecording) {
+    if (this.isRecording()) {
       if (this.recorder) {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         this.recorder.stopRecording(async (_: any) => {
@@ -143,9 +140,9 @@ export class HomePage {
           this.movieSearch(searchTerms);
         });
       }
-      this.isRecording = false;
+      this.isRecording.set(false);
     } else {
-      this.isRecording = true;
+      this.isRecording.set(true);
       this.mediaStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
       const options = {
         mimeType: 'audio/wav',

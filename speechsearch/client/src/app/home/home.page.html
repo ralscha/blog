@@ -5,16 +5,16 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (matches && matches.length > 0) {
+  @if (matches().length > 0) {
     <ion-card>
       <ion-card-content>
-        {{ matches.join(', ') }}
+        {{ matches().join(', ') }}
       </ion-card-content>
     </ion-card>
   }
-  @if (movies && movies.length > 0) {
+  @if (movies().length > 0) {
     <ion-list>
-      @for (movie of movies; track movie.title) {
+      @for (movie of movies(); track movie.title) {
         <ion-card>
           <ion-card-header> {{ movie.title }}</ion-card-header>
           <ion-card-content>
@@ -33,11 +33,11 @@
 <ion-footer class="ion-padding">
   <ion-button
     (click)="searchWebSpeech()"
-    [disabled]="isWebSpeechRecording || !isWebSpeechSupported"
+    [disabled]="isWebSpeechRecording() || !isWebSpeechSupported"
     color="secondary"
     >Web Speech</ion-button
   >
-  <ion-button (click)="searchGoogleCloudSpeech()" [color]="isRecording ? 'danger' : 'secondary'"
-    >{{ isRecording ? 'Stop' : 'Cloud Speech' }}
+  <ion-button (click)="searchGoogleCloudSpeech()" [color]="isRecording() ? 'danger' : 'secondary'"
+    >{{ isRecording() ? 'Stop' : 'Cloud Speech' }}
   </ion-button>
 </ion-footer>

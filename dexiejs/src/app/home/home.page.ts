@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FilterPage } from '../filter/filter.page';
 import { Earthquake } from '../earthquake-db';
 import { EarthquakeService } from '../earthquake.service';
@@ -64,14 +58,13 @@ export class HomePage implements OnInit {
   private readonly earthquakeService = inject(EarthquakeService);
   private readonly modalCtrl = inject(ModalController);
   private readonly loadingCtrl = inject(LoadingController);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  earthquakes: Earthquake[] = [];
-  elapsedTime!: number;
+  readonly earthquakes = signal<Earthquake[]>([]);
+  readonly elapsedTime = signal<number | null>(null);
 
   geoWatchId!: number;
 
-  filter: Filter = {
+  readonly filter = signal<Filter>({
     mag: {
       lower: -1,
       upper: 10,
@@ -86,7 +79,7 @@ export class HomePage implements OnInit {
       latitude: 0,
       longitude: 0,
     },
-  };
+  });
 
   constructor() {
     addIcons({ optionsOutline, arrowDownOutline });
@@ -95,11 +88,11 @@ export class HomePage implements OnInit {
   ngOnInit(): void {
     const storedFilter = localStorage.getItem('filter');
     if (storedFilter) {
-      this.filter = JSON.parse(storedFilter);
+      this.filter.set(JSON.parse(storedFilter));
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        this.filter.myLocation = position.coords;
+        this.filter.update((filter) => ({ ...filter, myLocation: position.coords }));
 
         this.earthquakeService
           .refreshEarthquakes()
@@ -107,7 +100,10 @@ export class HomePage implements OnInit {
           .catch((err) => console.log(err));
       },
       () => {
-        this.filter.myLocation = { longitude: 7.5663964, latitude: 46.9268287 };
+        this.filter.update((filter) => ({
+          ...filter,
+          myLocation: { longitude: 7.5663964, latitude: 46.9268287 },
+        }));
         this.earthquakeService
           .refreshEarthquakes()
           .then(() => this.filterEarthquakes())
@@ -120,7 +116,7 @@ export class HomePage implements OnInit {
     }
 
     this.geoWatchId = navigator.geolocation.watchPosition((position) => {
-      this.filter.myLocation = position.coords;
+      this.filter.update((filter) => ({ ...filter, myLocation: position.coords }));
     });
   }
 
@@ -132,7 +128,7 @@ export class HomePage implements OnInit {
   }
 
   async filterEarthquakes(hideLoading = false): Promise<void> {
-    localStorage.setItem('filter', JSON.stringify(this.filter));
+    localStorage.setItem('filter', JSON.stringify(this.filter()));
 
     let loading = null;
 
@@ -144,26 +140,25 @@ export class HomePage implements OnInit {
     }
 
     const start = performance.now();
-    this.earthquakes = await this.earthquakeService.filter(this.filter);
-    this.elapsedTime = performance.now() - start;
+    this.earthquakes.set(await this.earthquakeService.filter(this.filter()));
+    this.elapsedTime.set(performance.now() - start);
 
     if (loading) {
       loading.dismiss();
     }
-    this.changeDetectorRef.markForCheck();
   }
 
   async presentFilterPage(): Promise<void> {
     const filterPage = await this.modalCtrl.create({
       component: FilterPage,
-      componentProps: { filter: this.filter },
+      componentProps: { filter: this.filter() },
     });
 
     await filterPage.present();
     const event = await filterPage.onDidDismiss();
 
     if (event && event.data) {
-      this.filter = event.data;
+      this.filter.set(event.data);
       await this.filterEarthquakes();
     }
   }

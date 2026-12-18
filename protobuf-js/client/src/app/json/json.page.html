@@ -10,7 +10,7 @@
   </ion-refresher>
 
   <ion-list>
-    @for (earthquake of earthquakes; track earthquake.id) {
+    @for (earthquake of earthquakes(); track earthquake.id) {
       <ion-item>
         <ion-label>
           <app-detail [earthquake]="earthquake" />

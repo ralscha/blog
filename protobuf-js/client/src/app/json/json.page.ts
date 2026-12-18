@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  inject,
-  OnInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { EarthquakeService } from '../earthquake.service';
 import { IEarthquake } from '../protos/earthquake';
 import { DetailComponent } from '../detail/detail.component';
@@ -38,24 +32,21 @@ import {
   ],
 })
 export class JsonPage implements OnInit {
-  earthquakes: IEarthquake[] = [];
+  readonly earthquakes = signal<IEarthquake[]>([]);
   private readonly earthquakeService = inject(EarthquakeService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   doRefresh(event: Event): void {
     this.earthquakeService.refresh().subscribe(() => {
       this.earthquakeService.fetchJson().subscribe((data) => {
-        this.earthquakes = data;
+        this.earthquakes.set(data);
         (event as CustomEvent).detail.complete();
-        this.changeDetectorRef.markForCheck();
       });
     });
   }
 
   ngOnInit(): void {
     this.earthquakeService.fetchJson().subscribe((data) => {
-      this.earthquakes = data;
-      this.changeDetectorRef.markForCheck();
+      this.earthquakes.set(data);
     });
   }
 }

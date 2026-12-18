@@ -16,7 +16,7 @@
 
 <ion-content class="ion-padding">
   <ion-list>
-    @for (todo of todos; track todo.id) {
+    @for (todo of todos(); track todo.id) {
       <ion-item-sliding #slidingItem>
         <ion-item>
           <ion-label>{{ todo.title }}</ion-label>

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TodoService } from '../../services/todo.service';
 import { Todo } from '../../todo';
@@ -49,9 +43,8 @@ export class EditPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly todoService = inject(TodoService);
   private readonly router = inject(Router);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  todo: Todo | undefined;
+  readonly todo = signal<Todo | undefined>(undefined);
 
   constructor() {
     addIcons({ trashOutline });
@@ -60,30 +53,33 @@ export class EditPage implements OnInit {
   async ngOnInit(): Promise<void> {
     const todoId = this.route.snapshot.paramMap.get('id');
     if (todoId) {
-      this.todo = await this.todoService.getTodo(todoId);
+      this.todo.set(await this.todoService.getTodo(todoId));
     } else {
-      this.todo = {
+      this.todo.set({
         id: '',
         subject: '',
         description: '',
         ts: 0,
-      };
+      });
     }
-    this.changeDetectorRef.markForCheck();
   }
 
   deleteTodo(): void {
-    if (this.todo?.id) {
-      this.todoService.deleteTodo(this.todo);
+    const todo = this.todo();
+    if (todo?.id) {
+      this.todoService.deleteTodo(todo);
     }
     this.router.navigateByUrl('/');
   }
 
   save(form: NgForm): void {
-    if (this.todo) {
-      this.todo.subject = form.value.subject;
-      this.todo.description = form.value.description;
-      this.todoService.save(this.todo);
+    const todo = this.todo();
+    if (todo) {
+      this.todoService.save({
+        ...todo,
+        subject: form.value.subject,
+        description: form.value.description,
+      });
     }
     this.router.navigateByUrl('/');
   }
