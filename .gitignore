@@ -1,9 +1,12 @@
-/.project
+.project
+.classpath
+.factorypath
+.settings/
 /check_dependencies.bat
-/.settings/
 www/
 node_modules/
 bun.lock
 package-lock.json
 bun.lock
 target/
+/push/server/*-firebase-adminsdk-*.json
